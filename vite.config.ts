@@ -42,6 +42,10 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//, /^\/ws/],
         // The single-file build holds the whole app.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // Give every file a revision. The plugin leaves it out for files in the
+        // assets folder, which is the root here, and then a device that has
+        // index.html stored never replaces it.
+        dontCacheBustURLsMatching: /^$/,
       },
     }),
   ],
