@@ -1,5 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useOptimisticList } from "@/lib/optimistic";
 import api from "./axiosInstance";
+import { queryClient } from "./queryClient";
+
+const CALENDAR_KEY = ["calendarNotes"];
 
 export interface CalendarNote {
   _id: string;
@@ -65,14 +69,20 @@ export async function deleteCalendarNote(id: string): Promise<unknown> {
 // ── React Query hooks ─────────────────────────────────────────────────
 
 export function useCalendarNotes() {
-  return useQuery({
-    queryKey: ["calendarNotes"],
-    queryFn: getCalendarNotes,
-    staleTime: Infinity,
-    retry: 2,
-    refetchOnWindowFocus: true,
-    networkMode: "offlineFirst",
+  return useQuery({ queryKey: CALENDAR_KEY, queryFn: getCalendarNotes });
+}
+
+export function useCreateCalendarNote() {
+  return useMutation({
+    mutationFn: createCalendarNote,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CALENDAR_KEY }),
   });
+}
+
+export function useDeleteCalendarNote() {
+  return useOptimisticList<CalendarNote, string>(CALENDAR_KEY, deleteCalendarNote, (notes, id) =>
+    notes.filter((note) => note._id !== id)
+  );
 }
 
 export function useCalendarNotesByMonth(year: number, month: number) {

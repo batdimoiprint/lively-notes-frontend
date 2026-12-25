@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "./axiosInstance";
 
+export const POSTS_KEY = ["igIdolPosts"];
+
 export interface IGPost {
   _id: string;
   postID: number;
@@ -64,7 +66,7 @@ function msUntilNext8AM(): number {
 
 export function useIdolPosts() {
   return useQuery<IGPost[]>({
-    queryKey: ["igIdolPosts"],
+    queryKey: POSTS_KEY,
     queryFn: getNewestIdolPosts,
     staleTime: msUntilNext8AM(),
     gcTime: 86400000,
@@ -98,11 +100,7 @@ export interface ColorSearchResult {
   totalPages: number;
 }
 
-export async function searchByColor(
-  hex: string,
-  page = 1,
-  limit = 20
-): Promise<ColorSearchResult> {
+export async function searchByColor(hex: string, page = 1, limit = 20): Promise<ColorSearchResult> {
   const res = await api.get<ColorSearchResult>("/api/igpost/search-by-color", {
     params: { hex, page, limit },
   });

@@ -1,247 +1,121 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  createJobApplication,
-  updateJobApplication,
-  JOB_STATUS_OPTIONS,
-  type JobApplication,
-  type JobStatus,
-} from "@/api/jobApplications";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
+import type { FormEvent, InputHTMLAttributes } from "react";
 import { toast } from "sonner";
+import {
+  JOB_STATUS_OPTIONS,
+  useCreateJob,
+  useUpdateJob,
+  type CreateJobApplicationInput,
+  type JobApplication,
+} from "@/api/jobApplications";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { dateKey } from "@/lib/dates";
+import { reportError } from "@/lib/interface";
+import { cn } from "@/lib/utils";
+import type { JobField } from "./jobSearch";
 
 interface JobFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** When provided, the dialog edits this job instead of creating a new one. */
+  /** When given, the dialog edits this job instead of adding a new one. */
   job?: JobApplication;
 }
 
 export default function JobFormDialog({ open, onOpenChange, job }: JobFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <JobFormDialogContent
-        key={job?._id ?? "new"}
-        job={job}
-        onDone={() => onOpenChange(false)}
-      />
+      <DialogContent className="sheet max-w-lg">
+        <DialogTitle>{job ? "edit job" : "add job"}</DialogTitle>
+        {/* Mounted when the dialog opens, so it never shows the values of an earlier job. */}
+        <JobForm job={job} onDone={() => onOpenChange(false)} />
+      </DialogContent>
     </Dialog>
   );
 }
 
-function JobFormDialogContent({ job, onDone }: { job?: JobApplication; onDone: () => void }) {
-  const queryClient = useQueryClient();
-  const [company, setCompany] = useState(job?.company ?? "");
-  const [position, setPosition] = useState(job?.position ?? "");
-  const [dateApplied, setDateApplied] = useState(job?.dateApplied ?? "");
-  const [preferredRank, setPreferredRank] = useState<string>(
-    job?.preferredRank != null ? String(job.preferredRank) : ""
+interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+  name: JobField;
+  label: string;
+}
+
+function Field({ label, className, ...props }: FieldProps) {
+  return (
+    <label className={cn("flex min-w-0 flex-1 flex-col gap-1", className)}>
+      <span className="muted text-xs">{label}</span>
+      <input className="field" {...props} />
+    </label>
   );
-  const [status, setStatus] = useState<JobStatus>(job?.status ?? "applied");
-  const [link, setLink] = useState(job?.link ?? "");
-  const [reference, setReference] = useState(job?.reference ?? "");
-  const [notes, setNotes] = useState(job?.notes ?? "");
+}
 
-  const isEdit = Boolean(job);
+function JobForm({ job, onDone }: { job?: JobApplication; onDone: () => void }) {
+  const create = useCreateJob();
+  const update = useUpdateJob();
+  const isPending = create.isPending || update.isPending;
 
-  const createMutation = useMutation({
-    mutationFn: createJobApplication,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobApplications"] });
-      toast.success("Job application created");
-      onDone();
-    },
-    onError: () => {
-      toast.error("Failed to create job application");
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: updateJobApplication,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobApplications"] });
-      toast.success("Job application updated");
-      onDone();
-    },
-    onError: () => {
-      toast.error("Failed to update job application");
-    },
-  });
-
-  const isPending = createMutation.isPending || updateMutation.isPending;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!company.trim()) {
-      toast.error("Company is required");
-      return;
-    }
-    if (!position.trim()) {
-      toast.error("Position is required");
-      return;
-    }
-    if (!dateApplied) {
-      toast.error("Date applied is required");
-      return;
-    }
-
-    const rankVal = preferredRank.trim() === "" ? null : parseInt(preferredRank.trim(), 10);
-    const parsedRank = rankVal !== null && !isNaN(rankVal) && rankVal > 0 ? rankVal : null;
-
-    if (isEdit && job) {
-      updateMutation.mutate({
-        _id: job._id,
-        company: company.trim(),
-        position: position.trim(),
-        dateApplied,
-        preferredRank: parsedRank,
-        status,
-        link: link.trim() || undefined,
-        reference: reference.trim() || undefined,
-        notes: notes.trim() || undefined,
-      });
-    } else {
-      createMutation.mutate({
-        company: company.trim(),
-        position: position.trim(),
-        dateApplied,
-        preferredRank: parsedRank,
-        status,
-        link: link.trim() || undefined,
-        reference: reference.trim() || undefined,
-        notes: notes.trim() || undefined,
-        stages: [],
-      });
-    }
-  };
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const { preferredRank, ...fields } = Object.fromEntries(new FormData(event.currentTarget));
+    const input = {
+      ...fields,
+      preferredRank: Number(preferredRank) || null,
+    } as CreateJobApplicationInput;
+    const options = {
+      onError: reportError,
+      onSuccess: () => {
+        toast.success(job ? "job saved" : "job added");
+        onDone();
+      },
+    };
+    if (job) update.mutate({ _id: job._id, ...input }, options);
+    else create.mutate(input, options);
+  }
 
   return (
-    <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{isEdit ? "Edit Job" : "Add Job"}</DialogTitle>
-      </DialogHeader>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="job-company">Company</Label>
-          <Input
-            id="job-company"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-            placeholder="Company name"
-            autoFocus
-            disabled={isPending}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="job-position">Position</Label>
-          <Input
-            id="job-position"
-            value={position}
-            onChange={(e) => setPosition(e.target.value)}
-            placeholder="Role / title"
-            disabled={isPending}
-          />
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex flex-1 flex-col gap-1.5">
-            <Label htmlFor="job-date-applied">Date applied</Label>
-            <Input
-              id="job-date-applied"
-              type="date"
-              value={dateApplied}
-              onChange={(e) => setDateApplied(e.target.value)}
-              disabled={isPending}
-            />
-          </div>
-          <div className="flex flex-1 flex-col gap-1.5">
-            <Label htmlFor="job-status">Status</Label>
-            <Select
-              value={status}
-              onValueChange={(v) => setStatus(v as JobStatus)}
-              disabled={isPending}
-            >
-              <SelectTrigger id="job-status" className="w-full">
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                {JOB_STATUS_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex w-full sm:w-28 flex-col gap-1.5">
-            <Label htmlFor="job-preferred-rank">Pref. Rank</Label>
-            <Input
-              id="job-preferred-rank"
-              type="number"
-              min="1"
-              value={preferredRank}
-              onChange={(e) => setPreferredRank(e.target.value)}
-              placeholder="e.g. 1"
-              disabled={isPending}
-            />
-          </div>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="job-link">Link</Label>
-          <Input
-            id="job-link"
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-            placeholder="Job posting URL (optional)"
-            disabled={isPending}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="job-reference">Reference</Label>
-          <Input
-            id="job-reference"
-            value={reference}
-            onChange={(e) => setReference(e.target.value)}
-            placeholder="Referral / contact person (optional)"
-            disabled={isPending}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="job-notes">Notes</Label>
-          <Textarea
-            id="job-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Anything worth remembering (optional)"
-            className="min-h-[80px] resize-none"
-            disabled={isPending}
-          />
-        </div>
-        <div className="flex gap-2">
-          <Button type="submit" className="flex-1" disabled={isPending}>
-            {isPending ? <Spinner className="h-4 w-4" /> : isEdit ? "Save changes" : "Add job"}
-          </Button>
-          <Button type="button" variant="outline" onClick={onDone} disabled={isPending}>
-            Cancel
-          </Button>
-        </div>
-      </form>
-    </DialogContent>
+    <form className="flex flex-col gap-3" onSubmit={submit}>
+      <Field name="company" label="company" required autoFocus defaultValue={job?.company} />
+      <Field name="position" label="position" required defaultValue={job?.position} />
+      <div className="flex gap-3">
+        <Field
+          name="dateApplied"
+          label="applied on"
+          type="date"
+          required
+          defaultValue={job?.dateApplied ?? dateKey()}
+        />
+        <label className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="muted text-xs">status</span>
+          <select name="status" className="field" defaultValue={job?.status ?? "applied"}>
+            {JOB_STATUS_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label.toLowerCase()}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <Field name="link" label="link" inputMode="url" defaultValue={job?.link} />
+      <div className="flex gap-3">
+        <Field name="reference" label="reference" defaultValue={job?.reference} />
+        <Field
+          name="preferredRank"
+          label="rank"
+          type="number"
+          min={1}
+          placeholder="none"
+          className="max-w-24"
+          defaultValue={job?.preferredRank ?? ""}
+        />
+      </div>
+      <label className="flex flex-col gap-1">
+        <span className="muted text-xs">notes</span>
+        <textarea name="notes" rows={3} className="field resize-y" defaultValue={job?.notes} />
+      </label>
+      <div className="flex justify-end gap-2 pt-1">
+        <button type="button" className="action px-3" onClick={onDone}>
+          cancel
+        </button>
+        <Button disabled={isPending}>{isPending ? "saving…" : job ? "save" : "add"}</Button>
+      </div>
+    </form>
   );
 }

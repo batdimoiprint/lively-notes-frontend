@@ -12,7 +12,7 @@ import {
   Strikethrough,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { markdownEditorExtensions } from "@/lib/markdownEditorExtensions";
+import { editorMarkdown, markdownEditorExtensions } from "@/lib/markdownEditorExtensions";
 
 interface MarkdownEditorProps {
   value: string;
@@ -74,7 +74,7 @@ export function MarkdownEditor({
     // Fires only for real edits, not the initial load, so opening an old note
     // never triggers an autosave of a re-serialized body.
     onUpdate: ({ editor }) => {
-      const markdown = editor.getMarkdown();
+      const markdown = editorMarkdown(editor);
       lastEmittedRef.current = markdown;
       onChangeRef.current(markdown);
     },
@@ -88,13 +88,19 @@ export function MarkdownEditor({
   useEffect(() => {
     if (!editor || value === lastEmittedRef.current) return;
     lastEmittedRef.current = value;
+    const position = editor.state.selection.from;
     editor.commands.setContent(value, { contentType: "markdown", emitUpdate: false });
+    if (editor.isFocused)
+      editor.commands.setTextSelection(Math.min(position, editor.state.doc.content.size - 1));
   }, [editor, value]);
 
   return (
-    <div className={cn("flex flex-col gap-2", className)} onClick={(e) => e.stopPropagation()}>
+    <div
+      className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}
+      onClick={(e) => e.stopPropagation()}
+    >
       {editor && <Toolbar editor={editor} />}
-      <EditorContent editor={editor} className="markdown text-sm" />
+      <EditorContent editor={editor} className="markdown scroll px-4 pt-4 text-[15px] md:px-6" />
     </div>
   );
 }
@@ -173,7 +179,11 @@ function Toolbar({ editor }: { editor: Editor }) {
   ];
 
   return (
-    <div className="flex flex-wrap gap-1 border-b pb-1">
+    <div
+      aria-label="formatting"
+      role="toolbar"
+      className="muted flex shrink-0 [scrollbar-width:none] overflow-x-auto border-b px-1 md:px-3"
+    >
       {buttons.map(({ icon: Icon, label, active, run }) => (
         <button
           key={label}
@@ -184,10 +194,7 @@ function Toolbar({ editor }: { editor: Editor }) {
           // Keep the editor selection when clicking toolbar buttons.
           onMouseDown={(e) => e.preventDefault()}
           onClick={run}
-          className={cn(
-            "hover:bg-accent rounded p-1 opacity-70",
-            active && "bg-accent opacity-100"
-          )}
+          className={cn("action icon", active && "text-primary bg-accent")}
         >
           <Icon className="h-4 w-4" />
         </button>

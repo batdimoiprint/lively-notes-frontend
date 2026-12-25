@@ -1,5 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useOptimisticList } from "@/lib/optimistic";
 import api from "./axiosInstance";
+import { queryClient } from "./queryClient";
+
+const JOBS_KEY = ["jobApplications"];
 
 export type JobStatus =
   | "applied"
@@ -100,12 +104,26 @@ export async function deleteJobApplication(id: string): Promise<unknown> {
 // ── React Query hooks ─────────────────────────────────────────────────
 
 export function useJobApplications() {
-  return useQuery({
-    queryKey: ["jobApplications"],
-    queryFn: getJobApplications,
-    staleTime: Infinity,
-    retry: 2,
-    refetchOnWindowFocus: true,
-    networkMode: "offlineFirst",
+  return useQuery({ queryKey: JOBS_KEY, queryFn: getJobApplications });
+}
+
+export function useCreateJob() {
+  return useMutation({
+    mutationFn: createJobApplication,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: JOBS_KEY }),
   });
+}
+
+export function useUpdateJob() {
+  return useOptimisticList<JobApplication, UpdateJobApplicationInput>(
+    JOBS_KEY,
+    updateJobApplication,
+    (jobs, change) => jobs.map((job) => (job._id === change._id ? { ...job, ...change } : job))
+  );
+}
+
+export function useDeleteJob() {
+  return useOptimisticList<JobApplication, string>(JOBS_KEY, deleteJobApplication, (jobs, id) =>
+    jobs.filter((job) => job._id !== id)
+  );
 }

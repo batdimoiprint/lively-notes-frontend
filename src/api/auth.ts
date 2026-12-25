@@ -1,29 +1,24 @@
 import api from "./axiosInstance";
 
-export async function Login(input: string) {
-  const res = await api.post<string>("/api/auth/login", { code: input });
-  if (res.status === 200) {
-    return true;
-  } else {
-    throw new Error("Wrong Password");
-  }
+export async function Login(code: string) {
+  await api.post("/api/auth/login", { code });
+}
+
+export async function Logout() {
+  await api.post("/api/auth/logout");
 }
 
 export async function WakeBackend() {
-  const res = await api.get("/api/wake");
-  if (res.status === 200) {
-    return true;
-  } else {
-    return false;
-  }
+  await api.get("/api/wake");
 }
 
 export async function GetMe() {
-  const res = await api.get("/api/auth/me");
-  if (res.status === 200) {
-    return res.data.userId;
-  } else {
-    console.log("error");
-    throw new Error("No token");
-  }
+  const res = await api.get<{ userId: string }>("/api/auth/me");
+  return res.data.userId;
+}
+
+/** `url` is null when the socket is served from this origin. */
+export async function getSocketTicket() {
+  const res = await api.post<{ ticket: string; url: string | null }>("/api/auth/ws-ticket");
+  return res.data;
 }

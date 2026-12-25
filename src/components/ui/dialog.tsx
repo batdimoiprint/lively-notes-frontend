@@ -4,7 +4,48 @@ import { XIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
+// History entry of a dialog that closed a moment ago.
+let spare: string | undefined;
+
+function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  const { open, onOpenChange } = props;
+  const onChange = React.useRef(onOpenChange);
+  React.useLayoutEffect(() => {
+    onChange.current = onOpenChange;
+  });
+  React.useEffect(() => {
+    if (!open) return;
+    // A same-address entry lets Android Back dismiss the topmost dialog first.
+    let id = "";
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (spare && history.state?.overlay === spare) {
+        // This dialog replaces one that just closed, so it takes over the entry.
+        id = spare;
+      } else {
+        id = crypto.randomUUID();
+        history.pushState({ ...history.state, overlay: id }, "");
+      }
+      spare = undefined;
+    });
+
+    function back() {
+      if (id && history.state?.overlay !== id) onChange.current?.(false);
+    }
+    window.addEventListener("popstate", back);
+    return () => {
+      active = false;
+      window.removeEventListener("popstate", back);
+      if (!id || history.state?.overlay !== id) return;
+      spare = id;
+      setTimeout(() => {
+        if (spare !== id) return;
+        spare = undefined;
+        if (history.state?.overlay === id) history.back();
+      });
+    };
+  }, [open]);
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
@@ -28,7 +69,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/60 backdrop-blur-md",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/65",
         className
       )}
       {...props}
@@ -39,27 +80,44 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+  closeButton = true,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { closeButton?: boolean }) {
+  const trigger = React.useRef<HTMLElement | null>(null);
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        aria-describedby={undefined}
+        onOpenAutoFocus={(event) => {
+          trigger.current = document.activeElement as HTMLElement | null;
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (event.defaultPrevented) return;
+          event.preventDefault();
+          if (!document.querySelector("[role=dialog][data-state=open]"))
+            trigger.current?.focus({ preventScroll: true });
+        }}
         className={cn(
-          "bg-card data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] fixed top-[50%] left-[50%] z-[51] grid w-[calc(100vw-2rem)] max-w-[1080px] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200",
+          "popup bg-card border-input fixed left-1/2 z-[51] grid w-[calc(100vw-2rem)] max-w-[1080px] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto overscroll-contain rounded-lg border p-5",
           className
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close
-          aria-label="Close"
-          className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
-        >
-          <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
+        {closeButton && (
+          <DialogPrimitive.Close
+            aria-label="close"
+            className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-1 right-1 grid size-9 place-items-center rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
+          >
+            <XIcon className="size-4" />
+          </DialogPrimitive.Close>
+        )}
       </DialogPrimitive.Content>
     </DialogPortal>
   );

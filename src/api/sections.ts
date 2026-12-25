@@ -1,5 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { reordered, useOptimisticList } from "@/lib/optimistic";
 import api from "./axiosInstance";
+import { queryClient } from "./queryClient";
 
 export interface Section {
   _id: string;
@@ -39,13 +41,35 @@ export async function initializeSections() {
   return res.data;
 }
 
+export const SECTIONS_KEY = ["sections"] as const;
+
 export function useSections() {
-  return useQuery({
-    queryKey: ["sections"],
-    queryFn: getSections,
-    enabled: true,
-    staleTime: 0,
-    retry: 2,
-    refetchOnWindowFocus: true,
+  return useQuery({ queryKey: SECTIONS_KEY, queryFn: getSections });
+}
+
+export function useCreateSection() {
+  return useMutation({
+    mutationFn: (title: string) => createSection(title),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SECTIONS_KEY }),
   });
+}
+
+export function useRenameSection() {
+  return useOptimisticList<Section, { _id: string; title: string }>(
+    SECTIONS_KEY,
+    updateSection,
+    (sections, { _id, title }) =>
+      sections.map((section) => (section._id === _id ? { ...section, title } : section))
+  );
+}
+
+export function useReorderSections() {
+  return useOptimisticList<Section, string[]>(SECTIONS_KEY, reorderSections, reordered);
+}
+
+/** The server moves the notes of a deleted section to the default one. */
+export function useDeleteSection() {
+  return useOptimisticList<Section, string>(SECTIONS_KEY, deleteSection, (sections, id) =>
+    sections.filter((section) => section._id !== id)
+  );
 }

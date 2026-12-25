@@ -22,10 +22,6 @@ export function useSettings() {
     queryKey: ["settings"],
     queryFn: getSettings,
     enabled: true,
-    staleTime: Infinity,
-    retry: 2,
-    refetchOnWindowFocus: true,
-    networkMode: "offlineFirst",
   });
 }
 

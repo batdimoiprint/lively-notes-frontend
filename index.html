@@ -1,18 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
 
     <title>Lively Notes</title>
-    <meta name="description" content="Your personal notes, tasks, and inspiration board" />
-    <meta name="theme-color" content="#18181b" />
+    <meta name="description" content="Notes, todos, calendar, and job tracker in a terminal look" />
+    <meta name="theme-color" content="#0b0f12" />
+    <script>
+      // Before the first paint, so a saved light theme does not flash dark.
+      try {
+        if (JSON.parse(localStorage.getItem("lively-preferences")).state.theme === "light")
+          document.documentElement.classList.remove("dark");
+      } catch {}
+    </script>
 
     <!-- Favicons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/fonts/JetBrainsMono-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <!-- PWA manifest -->
     <link rel="manifest" href="/site.webmanifest" />

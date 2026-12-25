@@ -38,7 +38,7 @@ describe("preferredRank functionality", () => {
 
   it("renders rank badge when preferredRank is present on JobCard", () => {
     render(<JobCard job={mockJob} onEdit={vi.fn()} />);
-    expect(screen.getByText("Rank #1")).toBeInTheDocument();
+    expect(screen.getByText("rank #1")).toBeInTheDocument();
   });
 
   it("does not render rank badge when preferredRank is null or undefined", () => {

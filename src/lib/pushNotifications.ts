@@ -1,108 +1,58 @@
 import api from "@/api/axiosInstance";
 
-const VAPID_PUBLIC_KEY =
-  "BOTDduYjp3ldQdjF1MtnqkBTogp_tm1hIwyPOgV2_VUIoSJ-Czk3CQi0jjev6O1m6vjfooHyO4Z391nA2IiqcDA";
+export type PushState = "unsupported" | "blocked" | "off" | "on";
 
-let swRegistration: ServiceWorkerRegistration | null = null;
+function isSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+export async function getPushState(): Promise<PushState> {
+  if (!isSupported()) return "unsupported";
+  if (Notification.permission === "denied") return "blocked";
+  const worker = await navigator.serviceWorker.getRegistration();
+  return (await worker?.pushManager.getSubscription()) ? "on" : "off";
+}
 
 /**
- * Register the service worker and set up push notifications.
- * Call this once on app startup.
+ * Asks for permission and registers this device for reminders. Call it from a
+ * tap or click: browsers ignore or penalise prompts that nobody asked for.
+ * Throws with a message for the user when the device cannot be registered.
  */
-export async function initPushNotifications(): Promise<void> {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    console.warn("Push notifications are not supported in this browser");
-    return;
+export async function subscribeToPush(): Promise<void> {
+  if (!isSupported()) throw new Error("This browser cannot show notifications.");
+  if ((await Notification.requestPermission()) !== "granted") {
+    throw new Error("Notifications are blocked for this site in the browser settings.");
   }
+
+  const { data } = await api.get<{ publicKey?: string }>("/api/push/vapid-public-key");
+  if (!data.publicKey) throw new Error("Notifications are not set up on this server.");
+
+  const worker = await navigator.serviceWorker.ready;
+  // A subscription made for another server key can never be used again.
+  await (await worker.pushManager.getSubscription())?.unsubscribe();
+  const subscription = await worker.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: data.publicKey,
+  });
 
   try {
-    swRegistration = await navigator.serviceWorker.register("/sw.js");
-    console.log("Service worker registered");
-
-    // Auto-prompt user for notification permissions on load if not set yet
-    if (Notification.permission === "default") {
-      console.log("Automatically prompting for notification permission...");
-      await subscribeToPush();
-    }
-  } catch (error) {
-    console.error("Service worker registration failed:", error);
+    await api.post("/api/push/subscribe", subscription.toJSON());
+  } catch {
+    // Without the server's copy no reminder can arrive, so do not look subscribed.
+    await subscription.unsubscribe();
+    throw new Error("The server did not save this device. Try again.");
   }
 }
 
-/**
- * Request notification permission and subscribe to push.
- * Returns true if successfully subscribed.
- */
-export async function subscribeToPush(): Promise<boolean> {
-  if (!swRegistration) {
-    await initPushNotifications();
-  }
-
-  if (!swRegistration) {
-    console.error("No service worker registration available");
-    return false;
-  }
-
-  const permission = await Notification.requestPermission();
-  if (permission !== "granted") {
-    console.warn("Notification permission denied");
-    return false;
-  }
-
-  try {
-    // Convert hardcoded VAPID key to Uint8Array
-    const applicationServerKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
-
-    // Subscribe to push
-    const subscription = await swRegistration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: applicationServerKey.buffer as ArrayBuffer,
-    });
-
-    // Send subscription to backend
-    try {
-      await api.post("/api/push/subscribe", subscription.toJSON());
-      console.log("Push subscription saved on backend");
-    } catch (apiErr) {
-      console.warn(
-        "Could not save subscription on backend (possibly unauthenticated yet):",
-        apiErr
-      );
-    }
-    return true;
-  } catch (error) {
-    console.error("Failed to subscribe to push:", error);
-    return false;
-  }
+export async function unsubscribeFromPush(): Promise<void> {
+  const worker = await navigator.serviceWorker.getRegistration();
+  const subscription = await worker?.pushManager.getSubscription();
+  if (!subscription) return;
+  await api.post("/api/push/unsubscribe", { endpoint: subscription.endpoint });
+  await subscription.unsubscribe();
 }
 
-/**
- * Check if the user is currently subscribed to push notifications.
- */
-export async function isSubscribedToPush(): Promise<boolean> {
-  if (!swRegistration) return false;
-
-  const subscription = await swRegistration.pushManager.getSubscription();
-  return subscription !== null;
-}
-
-/**
- * Send a test push notification via the backend.
- */
 export async function sendTestNotification(): Promise<string> {
   const { data } = await api.post<{ message: string }>("/api/push/test");
   return data.message;
-}
-
-// ── Helper ──────────────────────────────────────────────────────────────
-
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
 }

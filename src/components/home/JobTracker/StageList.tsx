@@ -1,245 +1,158 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  updateJobApplication,
-  type JobApplication,
-  type JobStage,
-} from "@/api/jobApplications";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner";
+import { useState, type FormEvent } from "react";
+import { ExternalLink, Pencil, Plus, X } from "lucide-react";
 import { toast } from "sonner";
-import { ExternalLink, Pencil, Plus, Trash, X } from "lucide-react";
+import { useUpdateJob, type JobApplication, type JobStage } from "@/api/jobApplications";
+import { reportError } from "@/lib/interface";
 import { normalizeUrl } from "./jobDisplay";
 
-function newStageId(): string {
-  return crypto.randomUUID();
-}
+/** The interview steps of a job. */
+export default function StageList({ job }: { job: JobApplication }) {
+  const { mutate, isPending } = useUpdateJob();
+  // The id of the stage being edited, or "new".
+  const [editing, setEditing] = useState<string>();
 
-interface StageListProps {
-  job: JobApplication;
-}
+  function save(stages: JobStage[], onSuccess: () => void) {
+    mutate({ _id: job._id, stages }, { onError: reportError, onSuccess });
+  }
+  const close = () => setEditing(undefined);
 
-export default function StageList({ job }: StageListProps) {
-  const queryClient = useQueryClient();
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-
-  const stagesMutation = useMutation({
-    mutationFn: updateJobApplication,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobApplications"] });
-    },
-    onError: () => {
-      toast.error("Failed to update stages");
-    },
-  });
-
-  const saveStages = (stages: JobStage[], successMessage: string) => {
-    stagesMutation.mutate(
-      { _id: job._id, stages },
-      {
-        onSuccess: () => {
-          toast.success(successMessage);
-          setShowAddForm(false);
-          setEditingId(null);
-        },
-      }
+  function remove(id: string) {
+    const before = job.stages;
+    save(
+      before.filter((stage) => stage.id !== id),
+      () =>
+        toast("stage deleted", {
+          action: { label: "undo", onClick: () => save(before, close) },
+        })
     );
-  };
-
-  const handleAddStage = (stage: JobStage) => {
-    saveStages([...job.stages, stage], "Stage added");
-  };
-
-  const handleEditStage = (updated: JobStage) => {
-    saveStages(
-      job.stages.map((s) => (s.id === updated.id ? updated : s)),
-      "Stage updated"
-    );
-  };
-
-  const handleDeleteStage = (stageId: string) => {
-    saveStages(
-      job.stages.filter((s) => s.id !== stageId),
-      "Stage deleted"
-    );
-  };
+  }
 
   return (
-    <div className="border-accent/20 flex flex-col gap-1.5 border-t pt-2">
-      {job.stages.length > 0 && (
-        <ol className="flex flex-col gap-1.5">
-          {job.stages.map((stage, index) =>
-            editingId === stage.id ? (
+    <div>
+      <ol>
+        {job.stages.map((stage, index) =>
+          editing === stage.id ? (
+            <li key={stage.id}>
               <StageForm
-                key={stage.id}
-                initial={stage}
-                isPending={stagesMutation.isPending}
-                onSave={handleEditStage}
-                onCancel={() => setEditingId(null)}
+                stage={stage}
+                isPending={isPending}
+                onCancel={close}
+                onSave={(next) =>
+                  save(
+                    job.stages.map((s) => (s.id === next.id ? next : s)),
+                    close
+                  )
+                }
               />
-            ) : (
-              <li key={stage.id} className="group flex items-start gap-1.5">
-                <span className="text-muted-foreground mt-px w-4 shrink-0 text-right text-[10px] font-semibold">
-                  {index + 1}.
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs leading-tight font-medium">{stage.title}</span>
-                    {stage.link && (
-                      <a
-                        href={normalizeUrl(stage.link)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary hover:text-primary/80 transition-colors"
-                        aria-label={`Open link for ${stage.title}`}
-                      >
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
-                  </div>
-                  {stage.body && (
-                    <p className="text-muted-foreground text-[11px] leading-relaxed">
-                      {stage.body}
-                    </p>
-                  )}
-                </div>
-                <div className="flex shrink-0 items-center gap-0.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="text-primary h-5 w-5"
-                    onClick={() => {
-                      setShowAddForm(false);
-                      setEditingId(stage.id);
-                    }}
-                    aria-label={`Edit ${stage.title}`}
-                    disabled={stagesMutation.isPending}
+            </li>
+          ) : (
+            <li key={stage.id} className="entry flex items-start gap-1">
+              <span className="muted w-6 shrink-0 pt-2 text-xs">{index + 1}.</span>
+              <div className="min-w-0 flex-1 py-1.5 text-[13px] [overflow-wrap:anywhere]">
+                {stage.link ? (
+                  <a
+                    href={normalizeUrl(stage.link)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary"
                   >
-                    <Pencil className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="text-destructive hover:text-destructive h-5 w-5"
-                    onClick={() => handleDeleteStage(stage.id)}
-                    aria-label={`Delete ${stage.title}`}
-                    disabled={stagesMutation.isPending}
-                  >
-                    {stagesMutation.isPending ? (
-                      <Spinner className="h-3 w-3" />
-                    ) : (
-                      <Trash className="h-3 w-3" />
-                    )}
-                  </Button>
-                </div>
-              </li>
-            )
-          )}
-        </ol>
-      )}
-
-      {showAddForm ? (
+                    {stage.title} <ExternalLink size={12} className="inline" />
+                  </a>
+                ) : (
+                  stage.title
+                )}
+                {stage.body && <p className="muted whitespace-pre-wrap">{stage.body}</p>}
+              </div>
+              <button
+                className="action icon"
+                aria-label={`edit stage ${stage.title}`}
+                disabled={isPending}
+                onClick={() => setEditing(stage.id)}
+              >
+                <Pencil size={14} />
+              </button>
+              <button
+                className="action icon hover:text-destructive"
+                aria-label={`delete stage ${stage.title}`}
+                disabled={isPending}
+                onClick={() => remove(stage.id)}
+              >
+                <X size={15} />
+              </button>
+            </li>
+          )
+        )}
+      </ol>
+      {editing === "new" ? (
         <StageForm
-          isPending={stagesMutation.isPending}
-          onSave={handleAddStage}
-          onCancel={() => setShowAddForm(false)}
+          isPending={isPending}
+          onCancel={close}
+          onSave={(stage) => save([...job.stages, stage], close)}
         />
       ) : (
-        editingId === null && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-7 gap-1 self-start text-xs"
-            onClick={() => {
-              setEditingId(null);
-              setShowAddForm(true);
-            }}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add stage
-          </Button>
-        )
+        <button className="action -ml-2 text-xs" onClick={() => setEditing("new")}>
+          <Plus size={14} />
+          add stage
+        </button>
       )}
     </div>
   );
 }
 
-// ── Stage add/edit form ───────────────────────────────────────────────
-
-function StageForm({
-  initial,
-  isPending,
-  onSave,
-  onCancel,
-}: {
-  initial?: JobStage;
+interface FormProps {
+  stage?: JobStage;
   isPending: boolean;
   onSave: (stage: JobStage) => void;
   onCancel: () => void;
-}) {
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [link, setLink] = useState(initial?.link ?? "");
-  const [body, setBody] = useState(initial?.body ?? "");
+}
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) {
-      toast.error("Stage title is required");
-      return;
-    }
+function StageForm({ stage, isPending, onSave, onCancel }: FormProps) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const read = (name: string) => String(fields.get(name)).trim();
     onSave({
-      id: initial?.id ?? newStageId(),
-      title: title.trim(),
-      link: link.trim() || undefined,
-      body: body.trim() || undefined,
+      id: stage?.id ?? crypto.randomUUID(),
+      title: read("title"),
+      link: read("link") || undefined,
+      body: read("body") || undefined,
     });
-  };
+  }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-accent/30 flex flex-col gap-1.5 rounded-md p-2"
-    >
-      <Input
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Stage title (e.g. Phone Screen)"
-        className="h-7 text-xs"
+    <form className="entry flex flex-col gap-2 py-2 pr-3" onSubmit={submit}>
+      <input
+        name="title"
         autoFocus
+        required
+        pattern=".*\S.*"
+        aria-label="stage"
+        placeholder="stage, for example phone screen"
+        className="field"
+        defaultValue={stage?.title}
       />
-      <Input
-        value={link}
-        onChange={(e) => setLink(e.target.value)}
-        placeholder="Link (optional)"
-        className="h-7 text-xs"
+      <input
+        name="link"
+        aria-label="link"
+        placeholder="link, optional"
+        className="field"
+        defaultValue={stage?.link}
       />
-      <Textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        placeholder="Details (optional)"
-        className="min-h-[40px] resize-none text-xs"
+      <textarea
+        name="body"
+        rows={2}
+        aria-label="details"
+        placeholder="details, optional"
+        className="field resize-y"
+        defaultValue={stage?.body}
       />
-      <div className="flex gap-1.5">
-        <Button type="submit" size="sm" className="h-7 flex-1 text-xs" disabled={isPending}>
-          {isPending ? <Spinner className="h-3 w-3" /> : initial ? "Save" : "Add"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="h-7 text-xs"
-          onClick={onCancel}
-          disabled={isPending}
-        >
-          <X className="mr-0.5 h-3 w-3" />
-          Cancel
-        </Button>
+      <div className="flex justify-end gap-1">
+        <button type="button" className="action px-3" onClick={onCancel}>
+          cancel
+        </button>
+        <button className="action text-primary px-3" disabled={isPending}>
+          {stage ? "save" : "add"}
+        </button>
       </div>
     </form>
   );

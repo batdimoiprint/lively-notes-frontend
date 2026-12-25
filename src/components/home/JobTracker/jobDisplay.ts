@@ -1,14 +1,14 @@
 import type { JobStatus } from "@/api/jobApplications";
 
-export const STATUS_BADGE_CLASSES: Record<JobStatus, string> = {
-  applied: "bg-blue-500/15 text-blue-500",
-  screening: "bg-yellow-500/15 text-yellow-500",
-  interview: "bg-purple-500/15 text-purple-500",
-  offer: "bg-green-500/15 text-green-500",
-  rejected: "bg-red-500/15 text-red-500",
-  withdrawn: "bg-gray-500/15 text-gray-500",
-  viewed: "bg-teal-500/15 text-teal-400",
-  ghosted: "bg-slate-500/15 text-slate-400",
+export const STATUS_COLORS: Record<JobStatus, string> = {
+  applied: "text-foreground",
+  viewed: "text-pending",
+  screening: "text-pending",
+  interview: "text-primary",
+  offer: "text-primary font-bold",
+  rejected: "text-destructive",
+  withdrawn: "text-muted-foreground",
+  ghosted: "text-muted-foreground",
 };
 
 export function normalizeUrl(url: string): string {

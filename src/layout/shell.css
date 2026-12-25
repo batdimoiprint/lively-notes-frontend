@@ -1,0 +1,244 @@
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes pulse-row {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@layer components {
+  .app {
+    height: var(--visible-height);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    isolation: isolate;
+  }
+  /* Behind the panes, which let a little of it through. */
+  .effects {
+    @apply pointer-events-none fixed inset-0 -z-1;
+    > * {
+      @apply absolute inset-0 size-full;
+    }
+  }
+  .app:has(> .effects > *) {
+    .pane {
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+    }
+    .topline {
+      background: var(--background);
+    }
+  }
+  .workspace {
+    @apply relative flex min-h-0 flex-1 gap-2;
+    padding: 6px 8px 8px;
+    animation: appear 150ms ease-out;
+  }
+  .pane {
+    @apply bg-card border-input relative flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border;
+    margin-top: 8px;
+    padding-top: 10px;
+    animation: appear 180ms ease-out;
+  }
+  .pane-title {
+    @apply bg-card text-muted-foreground absolute left-3 z-10 truncate px-1.5 text-sm font-medium;
+    max-width: calc(100% - 24px);
+    top: -0.85em;
+    line-height: 1.6;
+  }
+  .pane:focus-within,
+  .workspace:not(:focus-within) .pane[data-main="true"] {
+    border-color: var(--primary);
+    > .pane-title {
+      color: var(--primary);
+    }
+  }
+  .scroll {
+    @apply min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain;
+  }
+  .muted {
+    color: var(--muted-foreground);
+  }
+  .action {
+    @apply text-muted-foreground hover:text-foreground hover:bg-accent inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-md px-2;
+  }
+  .action[aria-pressed="true"] {
+    @apply bg-secondary text-primary;
+  }
+  .icon {
+    @apply w-9 px-0;
+  }
+  .field {
+    @apply bg-secondary border-input min-h-10 w-full rounded-md border px-3 py-2;
+  }
+  .line {
+    @apply border-border flex min-w-0 shrink-0 items-center gap-2 border-b px-2;
+    min-height: 46px;
+  }
+  .entry {
+    animation: appear 150ms ease-out;
+  }
+  .row {
+    @apply relative min-w-0;
+  }
+  .row:hover {
+    @apply bg-secondary;
+  }
+  .row[data-selected="true"] {
+    @apply bg-primary/10 text-primary;
+    box-shadow: inset 3px 0 var(--primary);
+  }
+  .row[data-changed]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--primary);
+    pointer-events: none;
+    animation: pulse-row 220ms ease-out forwards;
+  }
+  .fab {
+    @apply bg-primary text-primary-foreground absolute right-4 bottom-4 z-20 flex size-13 items-center justify-center rounded-xl md:hidden;
+    animation: rise 160ms ease-out;
+  }
+  .topline {
+    @apply flex min-h-12 items-center gap-2 px-3 md:hidden;
+    padding-right: 4px;
+  }
+  .bottomline {
+    @apply bg-card border-input flex items-stretch border-t md:hidden;
+    padding-bottom: var(--safe-bottom);
+    transition:
+      transform 160ms,
+      opacity 160ms;
+  }
+  .bottomline > * {
+    @apply text-muted-foreground flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px];
+    height: 60px;
+  }
+  .bottomline [aria-current] {
+    @apply text-primary border-primary border-t-2 font-semibold;
+  }
+  .status {
+    @apply bg-secondary text-muted-foreground hidden min-h-10 items-stretch gap-1 text-[13px] md:flex;
+    padding-bottom: var(--safe-bottom);
+  }
+  .status > * {
+    @apply flex shrink-0 items-center gap-1 px-1.5;
+  }
+  .status .windows {
+    @apply min-w-0 flex-1 shrink gap-0 overflow-x-auto p-0;
+    scrollbar-width: none;
+  }
+  .windows a {
+    @apply hover:bg-accent hover:text-foreground flex h-full shrink-0 items-center gap-1 px-2;
+  }
+  .windows a[aria-current] {
+    @apply bg-primary text-primary-foreground font-semibold;
+  }
+  .windows a:not([aria-current]) b {
+    @apply text-foreground font-medium;
+  }
+  .status .brand {
+    @apply bg-input text-foreground gap-2 px-3 font-bold;
+  }
+  .signal {
+    @apply flex shrink-0 items-center gap-1.5 text-xs;
+  }
+  .signal::before {
+    content: "";
+    @apply size-1.5 rounded-full bg-current;
+  }
+  .signal[data-status="live"] {
+    @apply text-primary;
+  }
+  .signal[data-status="offline"] {
+    @apply text-warning;
+  }
+  .signal[data-status="connecting"] {
+    @apply text-pending;
+  }
+  .empty {
+    @apply text-muted-foreground flex min-h-24 flex-wrap items-center justify-center gap-2 p-4 text-center;
+  }
+  .popup {
+    animation: rise 180ms ease-out;
+  }
+  .popup[data-state="closed"] {
+    animation: rise 120ms ease-in reverse;
+  }
+  .popup {
+    max-height: calc(var(--visible-height) - 24px);
+    top: calc(var(--visible-height) * 0.5);
+  }
+  @media (max-width: 767px) {
+    .workspace {
+      padding-top: 0;
+    }
+    .app[data-keyboard="true"] {
+      padding-bottom: var(--safe-bottom);
+      .bottomline {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        transform: translateY(100%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .fab {
+        display: none;
+      }
+    }
+  }
+  @media (min-width: 1024px) {
+    .workspace {
+      padding: 10px 10px 12px;
+      gap: 10px;
+    }
+    .pane {
+      padding-top: 12px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .windows a {
+      padding-inline: 12px;
+    }
+  }
+}
+
+/* The command line takes the place of the status line, like in tmux and vim. */
+.popup.prompt {
+  @apply gap-0 rounded-none border-x-0 border-b-0 p-0;
+  inset: auto 0 calc(100dvh - var(--visible-height));
+  translate: 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(420px, var(--visible-height));
+  padding-bottom: var(--safe-bottom);
+}
+[data-slot="dialog-overlay"]:has(+ .prompt) {
+  background: rgb(0 0 0 / 35%);
+}
+@media (max-width: 767px) {
+  .popup.sheet {
+    top: auto;
+    bottom: calc(100dvh - var(--visible-height));
+    left: 0;
+    translate: 0 0;
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(16px + var(--safe-bottom));
+  }
+}

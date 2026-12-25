@@ -1,61 +1,75 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./layout/shell.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @font-face {
-  font-family: "Noto Sans Tagalog";
-  src: url("/fonts/NotoSansTagalog-Regular.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-latin.woff2") format("woff2");
   font-style: normal;
+  font-weight: 100 800;
   font-display: swap;
 }
-
-:root {
-  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  --debug: oklch(62.793% 0.25768 29.223 / 0.115);
-
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.25);
-  --card: oklch(1 0 0/10%);
-  --card-foreground: oklch(0.147 0.004 49.25);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.25);
-  --primary: oklch(0.216 0.006 56.043);
-  --primary-foreground: oklch(0.985 0.001 106.423);
-  --secondary: oklch(0.97 0.001 106.424);
-  --secondary-foreground: oklch(0.216 0.006 56.043);
-  --muted: oklch(0.97 0.001 106.424);
-  --muted-foreground: oklch(0.553 0.013 58.071);
-  --accent: oklch(0.97 0.001 106.424);
-  --accent-foreground: oklch(0.216 0.006 56.043);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.923 0.003 48.717);
-  --input: oklch(0.923 0.003 48.717);
-  --ring: oklch(0.709 0.01 56.259);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0.001 106.423);
-  --sidebar-foreground: oklch(0.147 0.004 49.25);
-  --sidebar-primary: oklch(0.216 0.006 56.043);
-  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-accent: oklch(0.97 0.001 106.424);
-  --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
-  --sidebar-border: oklch(0.923 0.003 48.717);
-  --sidebar-ring: oklch(0.709 0.01 56.259);
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-latin-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 800;
+  font-display: swap;
 }
-
+@font-face {
+  font-family: "Noto Sans Tagalog";
+  src: url("/fonts/NotoSansTagalog-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+:root {
+  --radius: 0.5rem;
+  --background: #eef3f4;
+  --card: #fcfefe;
+  --secondary: #e4edef;
+  --accent: #d6e6e9;
+  --border: #ccdcdf;
+  --input: #a3bbc2;
+  --foreground: #11252e;
+  --muted-foreground: #465e68;
+  --primary: #00685e;
+  --primary-foreground: #ffffff;
+  --pending: #795800;
+  --warning: #994201;
+  --delete: #b73009;
+  --destructive: #ac2c09;
+  --popover: var(--card);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --ring: var(--primary);
+  --muted: var(--secondary);
+  --visible-height: 100dvh;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+.dark {
+  --background: #070a0c;
+  --card: #0b0f12;
+  --secondary: #151d22;
+  --accent: #1e2930;
+  --border: #1e2930;
+  --input: #2b3942;
+  --foreground: #e2f5f5;
+  --muted-foreground: #9ab4be;
+  --primary: #00dfc8;
+  --primary-foreground: #070a0c;
+  --pending: #facc15;
+  --warning: #fe7115;
+  --delete: #eb420b;
+  --destructive: #ff855e;
+}
 @theme inline {
+  --font-sans: "JetBrains Mono", monospace;
+  --font-mono: var(--font-sans);
+  --color-pending: var(--pending);
+  --color-warning: var(--warning);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -78,77 +92,100 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-debug: var(--debug);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
-
-.dark {
-  --background: oklch(0.147 0.004 49.25);
-  --foreground: oklch(0.985 0.001 106.423);
-  --card: oklch(0.216 0.006 56.043/20%);
-  --card-foreground: oklch(0.985 0.001 106.423);
-  --popover: oklch(21.612% 0.00611 55.916 / 0.25);
-  --popover-foreground: oklch(0.985 0.001 106.423);
-  --primary: oklch(0.923 0.003 48.717);
-  --primary-foreground: oklch(0.216 0.006 56.043);
-  --secondary: oklch(0.268 0.007 34.298);
-  --secondary-foreground: oklch(0.985 0.001 106.423);
-  --muted: oklch(0.268 0.007 34.298);
-  --muted-foreground: oklch(0.709 0.01 56.259);
-  --accent: oklch(0.268 0.007 34.298);
-  --accent-foreground: oklch(0.985 0.001 106.423);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.553 0.013 58.071);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.216 0.006 56.043);
-  --sidebar-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-accent: oklch(0.268 0.007 34.298);
-  --sidebar-accent-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.553 0.013 58.071);
-}
-
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+    -webkit-tap-highlight-color: transparent;
   }
-
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-sm;
+    line-height: 1.55;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  :is(button, a, select, summary, input[type="checkbox"]):not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+  svg {
+    flex-shrink: 0;
+    stroke-width: 1.7;
+  }
+  input,
+  textarea,
+  select {
+    min-width: 0;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted-foreground);
+  }
+  button,
+  a {
+    transition:
+      opacity 120ms,
+      transform 120ms;
+  }
+  button:active:not(:disabled) {
+    opacity: 0.75;
+  }
+  kbd {
+    font: inherit;
+    color: var(--muted-foreground);
+    font-size: 12px;
   }
 }
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
+:focus-visible:not(.ProseMirror, [data-slot="dialog-content"], [data-input-otp]) {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+@media (max-width: 767px) {
+  input:not([type="checkbox"]),
+  textarea,
+  select,
+  .ProseMirror {
+    font-size: max(16px, 1em);
   }
-  100% {
-    background-position: -200% 0;
+  button:not([role="switch"], [role="checkbox"], .rdp-day_button) {
+    min-height: 44px;
+    min-width: 44px;
   }
 }
-
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
 /* Markdown note bodies: shared by the read-only renderer and the rich-text editor. */
 @layer components {
+  .markdown {
+    overflow-wrap: anywhere;
+    line-height: 1.75;
+  }
+  .markdown a {
+    color: var(--primary);
+  }
+  .markdown .ProseMirror {
+    min-height: 100%;
+    padding-bottom: 2rem;
+  }
   .markdown > * + *,
   .markdown .ProseMirror > * + * {
     @apply mt-2;
@@ -188,10 +225,10 @@
     @apply border-l-2 pl-3 italic opacity-80;
   }
   .markdown code {
-    @apply rounded bg-black/10 px-1 font-mono text-[0.9em] dark:bg-white/10;
+    @apply bg-secondary rounded px-1 font-mono text-[0.95em];
   }
   .markdown pre {
-    @apply overflow-x-auto rounded bg-black/10 p-2 dark:bg-white/10;
+    @apply bg-secondary overflow-x-auto rounded p-3;
   }
   .markdown pre code {
     @apply bg-transparent p-0;
@@ -200,7 +237,7 @@
     @apply underline underline-offset-2;
   }
   .markdown hr {
-    @apply my-3 border-current opacity-30;
+    @apply border-input my-3;
   }
   .markdown table {
     @apply w-full border-collapse text-left;
@@ -214,6 +251,6 @@
   }
   .markdown .ProseMirror p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
-    @apply pointer-events-none float-left h-0 opacity-50;
+    @apply text-muted-foreground pointer-events-none float-left h-0;
   }
 }

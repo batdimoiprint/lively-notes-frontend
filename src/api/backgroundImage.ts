@@ -5,6 +5,9 @@ export interface BackgroundImageResponse {
   secure_url?: string;
 }
 
+/** The server picks a photo at random, so each fetch shows another one. */
+export const PHOTO_KEY = ["backgroundImage"];
+
 export async function uploadBackgroundImage(image: File) {
   const formData = new FormData();
   formData.append("image", image);
