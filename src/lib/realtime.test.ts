@@ -60,6 +60,8 @@ it("connects with a ticket and refetches what an event touches", () => {
   last().open();
   expect(status()).toBe("live");
   expect(refetched).toContain("todos");
+  // A list that two kinds of events touch is still fetched once.
+  expect(refetched).toHaveLength(new Set(refetched).size);
 
   refetched = [];
   last().onmessage?.({ data: '{"type":"sync","domain":"notes","action":"update"}' });

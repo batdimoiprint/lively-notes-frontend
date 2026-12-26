@@ -1,4 +1,3 @@
-import type { QueryKey } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { getSocketTicket } from "@/api/auth";
@@ -19,20 +18,20 @@ const REPLY_WITHIN = 10_000;
 const RETRY_AFTER = [1_000, 2_000, 5_000, 10_000, 30_000];
 
 /** Cached queries that a change on the server makes stale, by event domain. */
-const AFFECTED: Record<string, QueryKey[]> = {
+const AFFECTED: Record<string, string[]> = {
   // Sections show note counts, and deleting a section moves its notes.
-  notes: [["notes"], ["sections"]],
-  sections: [["sections"], ["notes"]],
-  todos: [["todos"]],
-  calendarNotes: [["calendarNotes"]],
-  jobApplications: [["jobApplications"]],
-  settings: [["settings"]],
-  igPosts: [["igIdolPosts"]],
-  edenEntries: [["edenEntries"]],
+  notes: ["notes", "sections"],
+  sections: ["sections", "notes"],
+  todos: ["todos"],
+  calendarNotes: ["calendarNotes"],
+  jobApplications: ["jobApplications"],
+  settings: ["settings"],
+  igPosts: ["igIdolPosts"],
+  edenEntries: ["edenEntries"],
 };
 
-function refetch(keys: QueryKey[] = []) {
-  for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
+function refetch(names: Iterable<string> = []) {
+  for (const name of names) void queryClient.invalidateQueries({ queryKey: [name] });
 }
 
 /** Holds one socket open and returns a function that closes it for good. */
@@ -88,7 +87,7 @@ export function startRealtime() {
         setStatus("live");
         next(PING_EVERY, ping);
         // Changes made while disconnected were never announced here.
-        refetch(Object.values(AFFECTED).flat());
+        refetch(new Set(Object.values(AFFECTED).flat()));
         resumeCreates();
         saveAllDrafts();
       };
