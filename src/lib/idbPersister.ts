@@ -2,6 +2,7 @@ import { get, set, del } from "idb-keyval";
 import type { PersistedClient, Persister } from "@tanstack/react-query-persist-client";
 
 const WRITE_EVERY = 1000;
+const READ_AGAIN_AFTER = 200;
 
 /**
  * Creates an Indexed DB persister
@@ -34,8 +35,16 @@ export function createIDBPersister(idbValidKey: IDBValidKey = "reactQuery") {
       latest = client;
       timer ??= window.setTimeout(write, Math.max(0, lastWrite + WRITE_EVERY - Date.now()));
     },
+    // When this fails, everything stored is deleted, notes that were not sent yet
+    // included, so one failed read is not enough. A browser that cuts the
+    // connection reports that a moment later, and only then a new one is opened.
     restoreClient: async () => {
-      return await get<PersistedClient>(idbValidKey);
+      try {
+        return await get<PersistedClient>(idbValidKey);
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, READ_AGAIN_AFTER));
+        return await get<PersistedClient>(idbValidKey);
+      }
     },
     removeClient: async () => {
       await del(idbValidKey);

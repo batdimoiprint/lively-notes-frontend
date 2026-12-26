@@ -1,4 +1,4 @@
-import { get, set } from "idb-keyval";
+import { del, get, set } from "idb-keyval";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { queryClient } from "@/api/queryClient";
 import { restoreStoredCache } from "./storedCache";
@@ -9,6 +9,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   queryClient.clear();
   vi.mocked(set).mockClear();
+  vi.mocked(del).mockClear();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -35,11 +36,24 @@ it("has the stored notes ready when it resolves", async () => {
   expect(queryClient.getQueryData(["notes"])).toEqual(["from this device"]);
 });
 
+it("keeps what is stored when a read fails once", async () => {
+  vi.mocked(get)
+    .mockRejectedValueOnce(new Error("connection lost"))
+    .mockResolvedValue(stored(["from this device"]));
+  const restored = restoreStoredCache();
+  await vi.advanceTimersByTimeAsync(1000);
+  await restored;
+  expect(queryClient.getQueryData(["notes"])).toEqual(["from this device"]);
+  expect(del).not.toHaveBeenCalled();
+});
+
 it("starts empty when the storage cannot be read, and still stores changes", async () => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.mocked(get).mockRejectedValue(new Error("storage is broken"));
-  await restoreStoredCache();
+  const restored = restoreStoredCache();
+  await vi.advanceTimersByTimeAsync(1000);
+  await restored;
 
   queryClient.setQueryData(["notes"], ["new"]);
   await vi.advanceTimersByTimeAsync(1500);
