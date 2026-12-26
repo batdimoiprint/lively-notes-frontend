@@ -43,7 +43,7 @@ Nothing the app can do today is lost. Accepted decisions that stay: single-file 
 
 ### Desktop, from 1024 px
 
-- Panes sit side by side above a tmux status line. Notes: sections, list, editor, and from 1440 px the todos, which can be hidden. Vault: tree and document.
+- Panes sit side by side above a tmux status line. Notes: sections, list, and editor. Vault: tree and document.
 - Status line: `lively`, the numbered views, then the connection state, unsent items, a running focus timer, and the clock. The `:` prompt opens in its place, with suggestions above it.
 - Between 768 and 1023 px the layout is list and detail, with sections in a strip above the list.
 

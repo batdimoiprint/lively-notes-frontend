@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Check, CheckSquare, PanelRightClose, Pencil, Plus, Square, Trash2, X } from "lucide-react";
+import { Check, CheckSquare, Pencil, Plus, Square, Trash2, X } from "lucide-react";
 import { type Todo, useTodos, useCreateTodo, useDeleteTodo, useUpdateTodo } from "@/api/todos";
 import Pane from "@/components/Pane";
 import QueryStatus from "@/components/QueryStatus";
@@ -116,7 +116,7 @@ function TodoRow({ todo, remove }: { todo: Todo; remove: () => void }) {
   );
 }
 
-export default function TodoList({ hide }: { hide?: () => void }) {
+export default function TodoList() {
   const query = useTodos();
   const createTodo = useCreateTodo();
   const { hidden, remove } = useUndoDelete("todo deleted", useDeleteTodo().mutateAsync);
@@ -136,11 +136,7 @@ export default function TodoList({ hide }: { hide?: () => void }) {
     input.current?.focus();
   }
   return (
-    <Pane
-      title="todos"
-      main={!hide}
-      className={hide ? "w-[clamp(280px,21vw,364px)] flex-none" : ""}
-    >
+    <Pane title="todos" main>
       <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
         <form
           className="line min-h-12 gap-0 pl-3"
@@ -164,11 +160,6 @@ export default function TodoList({ hide }: { hide?: () => void }) {
           >
             <Plus size={19} />
           </button>
-          {hide && (
-            <button type="button" className="action icon" aria-label="hide todos" onClick={hide}>
-              <PanelRightClose size={16} />
-            </button>
-          )}
         </form>
         <QueryStatus query={query} label="todos" />
         {query.data && (
@@ -183,11 +174,9 @@ export default function TodoList({ hide }: { hide?: () => void }) {
           ))}
           {query.data && !todos.length && <div className="empty">add your first todo above</div>}
         </div>
-        {!hide && (
-          <button aria-label="new todo" className="fab" onClick={add}>
-            <Plus size={24} />
-          </button>
-        )}
+        <button aria-label="new todo" className="fab" onClick={add}>
+          <Plus size={24} />
+        </button>
       </div>
     </Pane>
   );

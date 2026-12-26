@@ -1,5 +1,4 @@
-import TodoList from "@/components/home/Todo/TodoList";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   closestCenter,
@@ -12,7 +11,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { ArrowLeft, FilePenLine, PanelRightOpen, Plus } from "lucide-react";
+import { ArrowLeft, FilePenLine, Plus } from "lucide-react";
 import { matchNotes, sectionOf, useNotes, useMoveNote, useReorderNotes } from "@/api/notes";
 import { useSections } from "@/api/sections";
 import { notesPath, openCapture, reportError } from "@/lib/interface";
@@ -33,8 +32,6 @@ export default function Notes() {
   const [params, setParams] = useSearchParams();
   const compact = !useMediaQuery("(min-width:1024px)");
   const phone = !useMediaQuery("(min-width:768px)");
-  const wide = useMediaQuery("(min-width:1440px)");
-  const [sidebar, setSidebar] = useState(() => localStorage.getItem("notes-todos") !== "hidden");
   const notes = useNotes();
   const groups = useSections();
   const move = useMoveNote();
@@ -107,12 +104,7 @@ export default function Notes() {
     if (target.startsWith("section-")) moveTo(String(active.id), target.slice(8));
     else sort(ordered.indexOf(String(active.id)), ordered.indexOf(target));
   }
-  function toggleSidebar() {
-    localStorage.setItem("notes-todos", sidebar ? "hidden" : "visible");
-    setSidebar(!sidebar);
-  }
   const sectionProps = { compact, sections, selected: section, onSelect: select };
-  const aside = wide && sidebar;
   return (
     <>
       <DndContext
@@ -152,16 +144,7 @@ export default function Notes() {
       {(!phone || id) && (
         <Pane title="editor" main={!!id}>
           {!id ? (
-            <div className="muted relative flex flex-1 flex-col items-center justify-center gap-3 text-sm">
-              {wide && !aside && (
-                <button
-                  aria-label="show todos"
-                  className="action icon absolute top-0 right-2"
-                  onClick={toggleSidebar}
-                >
-                  <PanelRightOpen size={17} />
-                </button>
-              )}
+            <div className="muted flex flex-1 flex-col items-center justify-center gap-3 text-sm">
               <FilePenLine size={28} strokeWidth={1.4} />
               <p>select a note to edit</p>
               <button className="action text-primary" onClick={openCapture}>
@@ -188,8 +171,6 @@ export default function Notes() {
             <NoteEditor
               key={current._id}
               note={current}
-              sidebar={sidebar}
-              toggleSidebar={wide ? toggleSidebar : undefined}
               actions={{
                 id: current._id,
                 section,
@@ -206,7 +187,6 @@ export default function Notes() {
           )}
         </Pane>
       )}
-      {aside && <TodoList hide={toggleSidebar} />}
     </>
   );
 }

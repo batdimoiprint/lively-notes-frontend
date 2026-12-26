@@ -1,13 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  Check,
-  FileCode2,
-  PenLine,
-  Eye,
-  PanelRightClose,
-  PanelRightOpen,
-} from "lucide-react";
+import { ArrowLeft, Check, FileCode2, PenLine, Eye } from "lucide-react";
 import { useNoteDraft } from "@/lib/noteDrafts";
 import { needsSourceEditor } from "@/lib/markdownEditorExtensions";
 import { MarkdownEditor } from "@/components/ui/markdown-editor";
@@ -18,10 +10,8 @@ import NoteActions, { type NoteActionsProps } from "./NoteActions";
 type Props = {
   note: Note;
   actions: NoteActionsProps;
-  sidebar?: boolean;
-  toggleSidebar?: () => void;
 };
-export default function NoteEditor({ note, actions, sidebar, toggleSidebar }: Props) {
+export default function NoteEditor({ note, actions }: Props) {
   const { title, body, state, edit, save, keepMine, discard, theirs } = useNoteDraft(note);
   const [source, setSource] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -74,15 +64,6 @@ export default function NoteEditor({ note, actions, sidebar, toggleSidebar }: Pr
           >
             {preview ? <PenLine size={16} /> : <Eye size={17} />}
           </button>
-          {toggleSidebar && (
-            <button
-              className="action icon"
-              onClick={toggleSidebar}
-              aria-label={sidebar ? "hide todos" : "show todos"}
-            >
-              {sidebar ? <PanelRightClose size={17} /> : <PanelRightOpen size={17} />}
-            </button>
-          )}
           <NoteActions {...actions} />
         </div>
       </div>
