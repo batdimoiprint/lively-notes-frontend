@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { COMMANDS } from "@/lib/commands";
 
 const KEYS = [
-  ["1 - 9", "change the view"],
+  ["1 - 8", "change the view"],
   [": or ctrl+k", "command line"],
   ["/", "search in the view"],
   ["j k", "move in a list"],

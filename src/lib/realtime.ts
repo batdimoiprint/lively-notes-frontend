@@ -27,7 +27,6 @@ const AFFECTED: Record<string, string[]> = {
   jobApplications: ["jobApplications"],
   settings: ["settings"],
   igPosts: ["igIdolPosts"],
-  edenEntries: ["edenEntries"],
 };
 
 function refetch(names: Iterable<string> = []) {

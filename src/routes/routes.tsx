@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import JobTracker from "@/components/home/JobTracker/JobTracker";
 import TodoList from "@/components/home/Todo/TodoList";
 import { Toaster } from "@/components/ui/sonner";
 import ProtectedLayout from "@/layout/ProtectedLayout";
 import { views, type View } from "@/lib/interface";
 import Calendar from "@/pages/Calendar";
-import Eden from "@/pages/Eden";
 import Focus from "@/pages/Focus";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/NotFound";
@@ -22,7 +21,6 @@ const PAGES: Record<View, ReactNode> = {
   jobs: <JobTracker />,
   vault: <Vault />,
   pictures: <Pictures />,
-  eden: <Eden />,
   focus: <Focus />,
   settings: <Settings />,
 };
@@ -31,18 +29,14 @@ const PAGES: Record<View, ReactNode> = {
 const DETAILS: Partial<Record<View, string>> = {
   notes: "/:id?",
   vault: "/*",
-  eden: "/:id?/:mode?",
 };
 
 export default function AppRoute() {
-  const { search } = useLocation();
-  const home = new URLSearchParams(search).get("view") === "eden" ? "/eden" : "/notes";
   return (
     <>
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="home" element={<Navigate replace to={home} />} />
-        <Route path="notebook" element={<Navigate replace to="/eden" />} />
+        <Route path="home" element={<Navigate replace to="/notes" />} />
         <Route path="denied" element={<Navigate replace to="/" />} />
         <Route element={<ProtectedLayout />}>
           {views.map((view) => (

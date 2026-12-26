@@ -6,7 +6,7 @@ Lively Notes looks and works like a calm modern terminal, on a phone first and o
 
 ## Scope
 
-Milestone 1 builds the shell, login, notes with sections and search, quick note, todos, vault, command line, settings, realtime, offline use, and the installable app. The calendar, jobs, pictures, EDEN, and focus (Pomodoro and time blocks) views move into the new shell with the new colors and keep working as they are. Milestone 2 redesigns those.
+Milestone 1 builds the shell, login, notes with sections and search, quick note, todos, vault, command line, settings, realtime, offline use, and the installable app. The calendar, jobs, pictures, and focus (Pomodoro and time blocks) views move into the new shell with the new colors and keep working as they are. Milestone 2 redesigns those.
 
 Nothing the app can do today is lost. Accepted decisions that stay: single-file build, React Query for server data, Zustand for state on the device, shadcn/ui components.
 
@@ -36,7 +36,7 @@ Nothing the app can do today is lost. Accepted decisions that stay: single-file 
 ### Phone, below 768 px
 
 - Top line: the location, for example `~/notes/school`, the connection state, and the `:` button.
-- Bottom bar: notes, todos, calendar, jobs, more. `more` opens a sheet with vault, pictures, EDEN, focus, settings, and install when the browser offers it.
+- Bottom bar: notes, todos, calendar, jobs, more. `more` opens a sheet with vault, pictures, focus, settings, and install when the browser offers it.
 - One pane fills the screen and scrolls. Opening a note, a vault file, or settings replaces it, with a back button. The browser and Android back buttons do the same.
 - Notes and todos show a `+` button above the bottom bar. In notes it opens the quick note.
 - The bottom bar hides while the keyboard is open, so the editor keeps the room.
@@ -58,11 +58,10 @@ Nothing the app can do today is lost. Accepted decisions that stay: single-file 
 | `/jobs`                                           | jobs                     | `4` |
 | `/vault`, `/vault/<file path>`                    | vault                    | `5` |
 | `/pictures`                                       | pictures                 | `6` |
-| `/eden`                                           | EDEN                     | `7` |
-| `/focus`                                          | Pomodoro and time blocks | `8` |
-| `/settings`                                       | settings                 | `9` |
+| `/focus`                                          | Pomodoro and time blocks | `7` |
+| `/settings`                                       | settings                 | `8` |
 
-`/home` goes to `/notes`, `/home?view=eden` and `/notebook` go to `/eden`, and `/denied` goes to `/`. Other paths show "not found". Every view, open note, open vault file, and selected section is in the address, so back, forward, and reload work.
+`/home` goes to `/notes`, and `/denied` goes to `/`. Other paths show "not found". Every view, open note, open vault file, and selected section is in the address, so back, forward, and reload work.
 
 ## Behavior
 

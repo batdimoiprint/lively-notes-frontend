@@ -31,7 +31,7 @@ Phones only install an app or allow notifications over HTTPS. `tailscale serve -
 ## What It Does
 
 - Looks like a calm terminal: panes, a status line, and a `:` command line. Phones get a bottom bar instead.
-- Notes in sections, todos, calendar with reminders, job tracker, memory vault, pictures, EDEN notebook, and a focus timer. Each view has its own address.
+- Notes in sections, todos, calendar with reminders, job tracker, memory vault, pictures, and a focus timer. Each view has its own address.
 - Shows changes from other devices as they happen, over a WebSocket.
 - Opens offline. New notes and todos wait on the device and are sent later. Typed text is kept until the server has it.
 

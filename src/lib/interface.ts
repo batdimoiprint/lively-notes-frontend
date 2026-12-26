@@ -10,7 +10,6 @@ export const views = [
   "jobs",
   "vault",
   "pictures",
-  "eden",
   "focus",
   "settings",
 ] as const;

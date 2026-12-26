@@ -55,7 +55,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each(["/eden", "/notes/a?s=school", "/vault/work/plan.md#links"])(
+it.each(["/jobs", "/notes/a?s=school", "/vault/work/plan.md#links"])(
   "keeps %s in the address while restoring the session",
   async (path) => {
     const app = render(routes(path, true));
@@ -106,8 +106,6 @@ it("clears rejected digits and observes the server's retry delay", async () => {
 it.each([
   ["/", "/notes"],
   ["/home", "/notes"],
-  ["/home?view=eden", "/eden"],
-  ["/notebook", "/eden"],
 ])("resolves %s to %s for a signed-in owner", async (path, target) => {
   queryClient.setQueryData(AUTH_KEY, "owner");
   render(routes(path));
