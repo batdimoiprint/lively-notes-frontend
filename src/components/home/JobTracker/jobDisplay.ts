@@ -1,6 +1,7 @@
 import type { JobStatus } from "@/api/jobApplications";
 
 export const STATUS_COLORS: Record<JobStatus, string> = {
+  "to-apply": "text-primary",
   applied: "text-foreground",
   viewed: "text-pending",
   screening: "text-pending",

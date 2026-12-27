@@ -6,6 +6,7 @@ import { queryClient } from "./queryClient";
 const JOBS_KEY = ["jobApplications"];
 
 export type JobStatus =
+  | "to-apply"
   | "applied"
   | "screening"
   | "interview"
@@ -16,6 +17,7 @@ export type JobStatus =
   | "ghosted";
 
 export const JOB_STATUS_OPTIONS: { value: JobStatus; label: string }[] = [
+  { value: "to-apply", label: "To apply" },
   { value: "applied", label: "Applied" },
   { value: "screening", label: "Screening" },
   { value: "interview", label: "Interview" },
