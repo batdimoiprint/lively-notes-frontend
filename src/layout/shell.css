@@ -243,9 +243,17 @@
   }
 }
 
-/* The wallpaper of two 1080p monitors: the app behaves as on the left one, above
+/* Only the wallpaper of two monitors has another screen to move to. */
+.status > .screen-switch {
+  display: none;
+}
+
+/* The wallpaper of two 1080p monitors: the app behaves as on one of them, above
    the Windows taskbar. Only the background reaches both. */
 @media (width: 3840px) and (height: 1080px) {
+  .status > .screen-switch {
+    display: flex;
+  }
   body {
     --visible-height: calc(100dvh - 48px);
     width: 1920px;
@@ -259,5 +267,17 @@
   }
   .popup.prompt {
     bottom: 0;
+  }
+  /* Windows may count the monitors the other way round, so the app can sit on either half.
+     Not a margin: an open dialog turns the margin of body into padding and squeezes the app. */
+  :root.second-screen body {
+    translate: 1920px;
+  }
+  :root.second-screen .effects {
+    left: -1920px;
+  }
+  /* Menus are placed by script, which counts from the window and knows nothing of that move. */
+  :root.second-screen [data-radix-popper-content-wrapper] {
+    margin-left: -1920px;
   }
 }

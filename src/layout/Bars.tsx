@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
+  ArrowLeftRight,
   BookOpen,
   BriefcaseBusiness,
   CalendarDays,
@@ -20,6 +21,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useConnection } from "@/lib/realtime";
 import { isUnsentCreate } from "@/lib/offlineQueue";
 import { useInstall, useUpdateReady } from "@/lib/pwa";
+import { usePreferences } from "@/lib/preferences";
 import { useFocusTimer } from "@/lib/focusTimer";
 import { clockTime, views } from "@/lib/interface";
 import { useClock } from "@/hooks/useClock";
@@ -77,6 +79,21 @@ function Update() {
   ) : null;
 }
 
+/** Only the wallpaper of two monitors shows this, see shell.css. */
+function ScreenSwitch() {
+  const switchScreen = usePreferences((s) => s.switchScreen);
+  return (
+    <button
+      className="screen-switch action"
+      aria-label="move to the other screen"
+      title="move to the other screen"
+      onClick={switchScreen}
+    >
+      <ArrowLeftRight size={16} />
+    </button>
+  );
+}
+
 function PromptButton({ onCommand }: { onCommand: () => void }) {
   return (
     <button
@@ -131,6 +148,7 @@ export function StatusLine({ onCommand, notesUrl }: Props) {
       {unsent > 0 && <span className="text-pending">{unsent} unsent</span>}
       <FocusStatus />
       <Time />
+      <ScreenSwitch />
       <PromptButton onCommand={onCommand} />
     </nav>
   );

@@ -8,6 +8,9 @@ interface Preferences {
   theme: Theme;
   /** Backgrounds behind the app. All off until switched on in settings. */
   effects: Record<Effect, boolean>;
+  /** On the wallpaper of two monitors, the app sits on the second screen of the page. */
+  secondScreen: boolean;
+  switchScreen: () => void;
   setTheme: (theme: Theme) => void;
   setEffect: (effect: Effect, on: boolean) => void;
 }
@@ -18,6 +21,8 @@ export const usePreferences = create<Preferences>()(
     (set) => ({
       theme: "dark",
       effects: { matrix: false, photo: false, snow: false, fireworks: false },
+      secondScreen: false,
+      switchScreen: () => set(({ secondScreen }) => ({ secondScreen: !secondScreen })),
       setTheme: (theme) => set({ theme }),
       setEffect: (effect, on) => set(({ effects }) => ({ effects: { ...effects, [effect]: on } })),
     }),
@@ -26,12 +31,13 @@ export const usePreferences = create<Preferences>()(
   )
 );
 
-/** Keeps the page and the browser chrome in the chosen theme. */
+/** Keeps the page and the browser chrome in the chosen theme, on the chosen screen. */
 export function followTheme() {
-  const apply = ({ theme }: Preferences) => {
+  const apply = ({ theme, secondScreen }: Preferences) => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.style.colorScheme = theme;
+    root.classList.toggle("second-screen", secondScreen);
     const background = getComputedStyle(root).getPropertyValue("--background").trim();
     if (background) {
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);

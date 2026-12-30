@@ -51,7 +51,9 @@ Nothing the app can do today is lost. Accepted decisions that stay: single-file 
 
 - The app behaves as on the left monitor: 1920 px wide and 48 px short, so the Windows taskbar does not cover the status line. Dialogs, the command line, toasts, and login stay there too.
 - The background effects cover both monitors.
-- Only this size changes, with no setting. The rule is at the end of `layout/shell.css`.
+- Windows may count the monitors the other way round, so a button at the right end of the status line moves the app to the other one. The choice stays on the device. Menus placed by script are moved back by the same 1920 px, and the app is shifted with `translate`, not a margin, because an open dialog turns the margin of `body` into padding.
+- Only this size changes; the button shows nowhere else. The rules are at the end of `layout/shell.css`.
+- Wallpaper Engine passes neither typing nor the mouse wheel to a web wallpaper. That is solved outside the app, by a small Windows helper in `wallpaper-input/` beside the repository.
 
 ### Addresses
 
