@@ -47,6 +47,12 @@ Nothing the app can do today is lost. Accepted decisions that stay: single-file 
 - Status line: `lively`, the numbered views, then the connection state, unsent items, a running focus timer, and the clock. The `:` prompt opens in its place, with suggestions above it.
 - Between 768 and 1023 px the layout is list and detail, with sections in a strip above the list.
 
+### Two monitors as one wallpaper, exactly 3840x1080
+
+- The app behaves as on the left monitor: 1920 px wide and 48 px short, so the Windows taskbar does not cover the status line. Dialogs, the command line, toasts, and login stay there too.
+- The background effects cover both monitors.
+- Only this size changes, with no setting. The rule is at the end of `layout/shell.css`.
+
 ### Addresses
 
 | Path                                              | View                     | Key |

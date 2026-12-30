@@ -242,3 +242,22 @@
     padding-bottom: calc(16px + var(--safe-bottom));
   }
 }
+
+/* The wallpaper of two 1080p monitors: the app behaves as on the left one, above
+   the Windows taskbar. Only the background reaches both. */
+@media (width: 3840px) and (height: 1080px) {
+  body {
+    --visible-height: calc(100dvh - 48px);
+    width: 1920px;
+    height: var(--visible-height);
+    /* Keeps dialogs, the command line and toasts inside this box. */
+    translate: 0;
+  }
+  .effects {
+    width: 100vw;
+    height: 100vh;
+  }
+  .popup.prompt {
+    bottom: 0;
+  }
+}
